@@ -1,0 +1,51 @@
+[
+  {
+    "id": "m1",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990001",
+    "from": "patient",
+    "sentAt": "2026-03-10T10:00:00-03:00"
+  },
+  {
+    "id": "m2",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990001",
+    "from": "patient",
+    "sentAt": "2026-03-11T10:00:00-03:00"
+  },
+  {
+    "id": "m3",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990001",
+    "from": "patient",
+    "sentAt": "2026-03-12T10:00:01-03:00"
+  },
+  {
+    "id": "m3",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990001",
+    "from": "patient",
+    "sentAt": "2026-03-20T10:00:00-03:00"
+  },
+  {
+    "id": "m4",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990001",
+    "from": "clinic",
+    "sentAt": "2026-03-15T09:00:00-03:00"
+  },
+  {
+    "id": "m5",
+    "clinicId": "c1",
+    "patientPhone": "+5579999990002",
+    "from": "patient",
+    "sentAt": "2026-03-31T23:00:00-03:00"
+  },
+  {
+    "id": "m6",
+    "clinicId": "c2",
+    "patientPhone": "+5592999990001",
+    "from": "patient",
+    "sentAt": "2026-03-05T14:00:00-04:00"
+  }
+]
