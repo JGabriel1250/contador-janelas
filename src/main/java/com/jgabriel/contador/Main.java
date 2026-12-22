@@ -37,7 +37,12 @@ public class Main {
         );
 
         WindowCounterService service = new WindowCounterService();
+
+        long inicio = System.currentTimeMillis();
         List<WindowReport> reports = service.countWindows(clinics, messages);
+        long tempoMs = System.currentTimeMillis() - inicio;
+
+        System.err.println("Processadas " + messages.size() + " mensagens em " + tempoMs + " ms");
 
         String jsonOutput = mapper.writeValueAsString(reports);
         System.out.println(jsonOutput);
