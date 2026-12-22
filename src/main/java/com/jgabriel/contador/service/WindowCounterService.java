@@ -59,7 +59,7 @@ public class WindowCounterService {
             Instant currentInstant = msg.sentAt().toInstant();
             Instant previousInstant = lastPatientMessage.get(conversationKey);
 
-            // Abre nova janela se for a 1ª mensagem ou se passou mais de 24h da última do paciente
+            // Abre nova janela se for a 1.ª mensagem ou passou-se mais de 24h da última do paciente
             boolean isNewWindow = previousInstant == null
                     || Duration.between(previousInstant, currentInstant).compareTo(twentyFourHours) > 0;
 
@@ -76,7 +76,27 @@ public class WindowCounterService {
             }
         }
 
-        // Passo 5: montar e retornar a List<WindowReport> com cota, excedente e custo em centavos
-        return List.of();
+        // Montar e retornar a List<WindowReport> com cota, excedente e custo em centavos
+        List<WindowReport> reports = new ArrayList<>();
+
+        for (Map.Entry<String, Long> entry: windowsCount.entrySet()) {
+            // Separa a chave "clinicId|YYYY-MM" (o \\ escapa o | porque split usa regex)
+            String[] parts = entry.getKey().split("\\|");
+            String clinicId = parts[0];
+            String month = parts[1];
+
+            Clinic clinic = clinicMap.get(clinicId);
+            long windows = entry.getValue();
+            long quota = (long) clinic.professionals() * clinic.quotaPerProfessional();
+            long overage = Math.max(0L, windows - quota);
+            long overageCents = overage * clinic.overageCents();
+
+            reports.add(new WindowReport(clinicId, month, windows, quota, overage, overageCents));
+        }
+
+        // Ordena o relatório por clínica e mês para saída previsível (ótimo para testes e JSON)
+        reports.sort(Comparator.comparing(WindowReport::clinicId).thenComparing(WindowReport::month));
+
+        return reports;
     }
 }
