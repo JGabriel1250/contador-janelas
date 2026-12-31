@@ -78,7 +78,7 @@ mvn exec:java -Dexec.mainClass="com.jgabriel.contador.Main" -Dexec.args="data/cl
 ]
 ```
 
-No teste local com **100.000 mensagens** e **50 clínicas**, o processamento em memória (`countWindows`) levou cerca de **[TEMPO_EM_MS] ms**.
+No teste local com **100.000 mensagens** e **50 clínicas**, o processamento em memória (`countWindows`) levou cerca de **554 ms** (Java 25).
 
 ## Estrutura do projeto
 
