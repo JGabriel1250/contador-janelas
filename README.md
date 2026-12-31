@@ -4,6 +4,10 @@ Solução para o desafio técnico de estágio em **Software Engineer** da **Anal
 
 O projeto é uma aplicação CLI em **Java** que recebe listas de clínicas e mensagens em JSON (possivelmente fora de ordem e com duplicatas), aplica as regras de negócio de abertura de janelas de conversa de 24h por fuso horário da clínica e gera um relatório mensal com cota, excedente e valor em centavos.
 
+## Demo interativa
+
+Acesse a [demonstração no GitHub Pages](https://jgabriel1250.github.io/contador-janelas/). Ela é uma página estática em HTML, CSS e JavaScript (na pasta `docs/`) que espelha a lógica do `WindowCounterService.java` para testar as regras de borda diretamente no navegador, sem precisar subir um servidor Java.
+
 ## Por que Java (e não TypeScript)?
 
 A stack preferida da Analu é TypeScript, mas escolhi **Java 25** por ser a linguagem que estou estudando com mais profundidade no momento (incluindo POO, `Collections` e `java.time`). Isso me permitiu focar nas regras de negócio, nos casos de borda e na organização do código com mais segurança.
@@ -12,6 +16,7 @@ A stack preferida da Analu é TypeScript, mas escolhi **Java 25** por ser a ling
 
 - **Modelagem (`record`):** `Clinic`, `Message` e `WindowReport`.
 - **Regras de negócio (`WindowCounterService`):**
+  - O método `countWindows` foi refatorado e modularizado em métodos privados de responsabilidade única (`indexClinics`, `prepareMessages`, `countWindowsByClinicAndMonth`, `resolveMonth` e `buildReports`) para facilitar a leitura e a manutenção.
   - Ordenação cronológica real das mensagens via `Instant`, mesmo quando chegam fora de ordem ou com fusos diferentes.
   - Descarte de mensagens duplicadas pelo `id` usando `Set<String>` (`HashSet`).
   - Ignora mensagens enviadas pela clínica (`from != "patient"`) na abertura de janela.
@@ -78,6 +83,11 @@ No teste local com **100.000 mensagens** e **50 clínicas**, o processamento em 
 ## Estrutura do projeto
 
 ```text
+docs/
+├── index.html        # Estrutura da demo interativa (GitHub Pages)
+├── style.css         # Estilos da página
+├── counter.js        # Lógica espelhada do WindowCounterService
+└── app.js            # Dados de exemplo e manipulação do DOM
 src/
 ├── main/java/com/jgabriel/contador/
 │   ├── Main.java                       # Entrada CLI e serialização JSON
