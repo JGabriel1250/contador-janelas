@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demonstração estática para calcular janelas de atendimento por clínica.">
+    <title>Contador de Janelas</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <p class="eyebrow">Demonstração</p>
+        <h1>Contador de Janelas</h1>
+        <p>Calcule as janelas de atendimento abertas por mensagens de pacientes.</p>
+      </header>
+
+      <section class="input-grid" aria-label="Dados para cálculo">
+        <article class="card">
+          <label for="clinics-json">Clínicas (JSON)</label>
+          <p class="field-hint">Informe id, timezone, professionals, quotaPerProfessional e overageCents.</p>
+          <textarea id="clinics-json" spellcheck="false" aria-describedby="clinics-hint"></textarea>
+          <span id="clinics-hint" class="visually-hidden">Uma lista JSON de clínicas.</span>
+        </article>
+
+        <article class="card">
+          <label for="messages-json">Mensagens (JSON)</label>
+          <p class="field-hint">Use sentAt em formato ISO 8601 com fuso horário.</p>
+          <textarea id="messages-json" spellcheck="false" aria-describedby="messages-hint"></textarea>
+          <span id="messages-hint" class="visually-hidden">Uma lista JSON de mensagens.</span>
+        </article>
+      </section>
+
+      <div class="actions">
+        <button id="calculate-button" class="button button-primary" type="button">Calcular Janelas</button>
+        <button id="restore-button" class="button button-secondary" type="button">Restaurar Exemplo</button>
+      </div>
+
+      <div id="error-box" class="error-box" role="alert" hidden></div>
+
+      <section class="card report-card" aria-labelledby="report-title">
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow">Resultado</p>
+            <h2 id="report-title">Relatório mensal</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Clínica</th>
+                <th scope="col">Mês</th>
+                <th scope="col">Janelas</th>
+                <th scope="col">Cota</th>
+                <th scope="col">Excedente</th>
+                <th scope="col">Custo excedente</th>
+              </tr>
+            </thead>
+            <tbody id="report-body">
+              <tr><td class="empty-state" colspan="6">Restaure o exemplo ou calcule um relatório.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="counter.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
