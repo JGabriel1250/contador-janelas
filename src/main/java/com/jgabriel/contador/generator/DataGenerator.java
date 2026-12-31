@@ -17,7 +17,7 @@ public class DataGenerator {
     static void main(String[] args) throws IOException {
 
         int clinicCount = 50;
-        int totalMessages = 100_000;
+        int totalMessages = 1_000_000;
 
         Random random = new Random(42);
         List<Clinic> clinics = new ArrayList<>();
