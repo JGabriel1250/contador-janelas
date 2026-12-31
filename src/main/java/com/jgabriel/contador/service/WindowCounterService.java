@@ -18,38 +18,50 @@ import java.util.Set;
 
 public class WindowCounterService {
 
-    public List<WindowReport> countWindows(List<Clinic> clinics, List<Message> messages) {
+    private static final Duration WINDOW_DURATION = Duration.ofHours(24);
 
+    public List<WindowReport> countWindows(List<Clinic> clinics, List<Message> messages) {
+        Map<String, Clinic> clinicMap = indexClinics(clinics);
+        List<Message> validMessages = prepareMessages(messages);
+        Map<String, Long> windowsCount = countWindowsByClinicAndMonth(validMessages, clinicMap);
+        return buildReports(windowsCount, clinicMap);
+    }
+
+    private Map<String, Clinic> indexClinics(List<Clinic> clinics) {
         Map<String, Clinic> clinicMap = new HashMap<>();
         for (Clinic clinic : clinics) {
             clinicMap.put(clinic.id(), clinic);
         }
+        return clinicMap;
+    }
 
+    private List<Message> prepareMessages(List<Message> messages) {
         // Cria uma cópia para não alterar a lista original e ordena pelo instante exato (UTC)
         List<Message> sortedMessages = new ArrayList<>(messages);
         sortedMessages.sort(Comparator.comparing(m -> m.sentAt().toInstant()));
 
         Set<String> seenIds = new HashSet<>();
-
-        // Guarda o instante da última mensagem do paciente por conversa (clinicId|patientPhone)
-        Map<String, Instant> lastPatientMessage = new HashMap<>();
-
-        // Conta quantas janelas foram abertas por clínica e mês (clinicId|YYYY-MM)
-        Map<String, Long> windowsCount = new HashMap<>();
-
-        Duration twentyFourHours = Duration.ofHours(24);
+        List<Message> validMessages = new ArrayList<>();
 
         for (Message msg : sortedMessages) {
-            // Ignora mensagens duplicadas (mesmo ID)
-            if (!seenIds.add(msg.id())) {
+            // Ignora mensagens duplicadas (mesmo ID) e mensagens enviadas pela clínica
+            if (!seenIds.add(msg.id()) || !"patient".equals(msg.from())) {
                 continue;
             }
+            validMessages.add(msg);
+        }
 
-            // Mensagens da clínica (ex.: lembretes) não abrem janela
-            if (!"patient".equals(msg.from())) {
-                continue;
-            }
+        return validMessages;
+    }
 
+    private Map<String, Long> countWindowsByClinicAndMonth(
+            List<Message> messages,
+            Map<String, Clinic> clinicMap) {
+
+        Map<String, Instant> lastPatientMessage = new HashMap<>();
+        Map<String, Long> windowsCount = new HashMap<>();
+
+        for (Message msg : messages) {
             Clinic clinic = clinicMap.get(msg.clinicId());
             if (clinic == null) {
                 continue;
@@ -59,28 +71,31 @@ public class WindowCounterService {
             Instant currentInstant = msg.sentAt().toInstant();
             Instant previousInstant = lastPatientMessage.get(conversationKey);
 
-            // Abre nova janela se for a 1.ª mensagem ou passou-se mais de 24h da última do paciente
             boolean isNewWindow = previousInstant == null
-                    || Duration.between(previousInstant, currentInstant).compareTo(twentyFourHours) > 0;
+                    || Duration.between(previousInstant, currentInstant).compareTo(WINDOW_DURATION) > 0;
 
-            // Sempre atualiza a última mensagem do paciente (mesmo sem abrir nova janela)
             lastPatientMessage.put(conversationKey, currentInstant);
 
             if (isNewWindow) {
-                // Converte para o fuso da clínica antes de descobrir o mês (evita erro na virada às 23h do dia 31)
-                ZoneId zoneId = ZoneId.of(clinic.timezone());
-                YearMonth month = YearMonth.from(currentInstant.atZone(zoneId));
-                String reportKey = msg.clinicId() + "|" + month;
-
+                String reportKey = msg.clinicId() + "|" + resolveMonth(currentInstant, clinic.timezone());
                 windowsCount.put(reportKey, windowsCount.getOrDefault(reportKey, 0L) + 1);
             }
         }
 
-        // Montar e retornar a List<WindowReport> com cota, excedente e custo em centavos
+        return windowsCount;
+    }
+
+    private YearMonth resolveMonth(Instant instant, String timezone) {
+        return YearMonth.from(instant.atZone(ZoneId.of(timezone)));
+    }
+
+    private List<WindowReport> buildReports(
+            Map<String, Long> windowsCount,
+            Map<String, Clinic> clinicMap) {
+
         List<WindowReport> reports = new ArrayList<>();
 
-        for (Map.Entry<String, Long> entry: windowsCount.entrySet()) {
-            // Separa a chave "clinicId|YYYY-MM" (o \\ escapa o | porque split usa regex)
+        for (Map.Entry<String, Long> entry : windowsCount.entrySet()) {
             String[] parts = entry.getKey().split("\\|");
             String clinicId = parts[0];
             String month = parts[1];
@@ -94,9 +109,7 @@ public class WindowCounterService {
             reports.add(new WindowReport(clinicId, month, windows, quota, overage, overageCents));
         }
 
-        // Ordena o relatório por clínica e mês para saída previsível (ótimo para testes e JSON)
         reports.sort(Comparator.comparing(WindowReport::clinicId).thenComparing(WindowReport::month));
-
         return reports;
     }
 }
